@@ -16,7 +16,8 @@
     "test:flow": "node server/test/flow.js",
     "test:queries": "node server/test/queries.js",
     "test:shim": "node server/test/shim.js",
-    "test:xss": "node server/test/xss.js"
+    "test:xss": "node server/test/xss.js",
+    "test:admin": "node server/test/admin-bootstrap.js"
   },
   "engines": {
     "node": ">=22"

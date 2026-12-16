@@ -573,6 +573,22 @@ function start() {
 
   migrate();
 
+  // Bootstrap admin otomatis. Tanpa ini, deployment baru punya database
+  // kosong dan semua login gagal dengan "Invalid login credentials".
+  try {
+    const { ensureAdmin } = require('./db/admin');
+    const bootstrap = ensureAdmin();
+    if (bootstrap.action === 'created') {
+      console.log(`👤 Akun admin dibuat otomatis: ${process.env.ADMIN_EMAIL}`);
+    } else if (bootstrap.action === 'reset') {
+      console.log(`👤 Password admin direset dari environment: ${process.env.ADMIN_EMAIL}`);
+    } else if (bootstrap.action === 'error') {
+      console.error(`⚠️  Akun admin belum siap: ${bootstrap.message}`);
+    }
+  } catch (err) {
+    console.error(`⚠️  Gagal menyiapkan akun admin: ${err.message}`);
+  }
+
   app.listen(PORT, () => {
     console.log('');
     console.log('==================================================');

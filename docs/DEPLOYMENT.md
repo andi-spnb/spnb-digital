@@ -63,20 +63,25 @@ ACCESS_TOKEN_TTL_SEC=3600
    aktifkan HTTPS (Let's Encrypt).
 7. **Deploy**.
 
-## 4. Buat akun admin pertama
+## 4. Akun admin
 
-Database dibuat otomatis saat container start (`migrate()`), tetapi akun
-admin harus dibuat sekali. Dari Terminal Dokploy:
+Akun admin dibuat **otomatis saat server start**, memakai `ADMIN_EMAIL` +
+`ADMIN_PASSWORD` dari tab Environment. Tidak perlu langkah manual: begitu
+container hidup, akun langsung bisa dipakai login. Akun yang sudah ada
+tidak diubah (password lama tetap berlaku).
+
+Reset password (misalnya lupa password):
+
+```bash
+# 1. Ubah ADMIN_PASSWORD di tab Environment Dokploy
+# 2. Deploy ulang, atau jalankan langsung di container:
+docker exec -it spnb-digital env ADMIN_FORCE_PASSWORD=true node server/db/create-admin.js
+```
+
+Membuat/mengubah akun secara manual tanpa restart:
 
 ```bash
 docker exec -it spnb-digital node server/db/create-admin.js
-```
-
-Atau lewat env: set `ADMIN_EMAIL` + `ADMIN_PASSWORD`, lalu jalankan
-perintah di atas. Untuk reset password admin:
-
-```bash
-docker exec -it spnb-digital env ADMIN_FORCE_PASSWORD=true node server/db/create-admin.js
 ```
 
 ## 5. Verifikasi
@@ -135,7 +140,8 @@ Data di `/data` tidak tersentuh karena berada di volume terpisah.
 | 502 dari Dokploy | Container belum siap / port salah | Pastikan `PORT=3000` dan Container Port di domain `3000` |
 | Container langsung mati (exit 1) | Volume `/data` milik root, user `node` (uid 1000) tak bisa menulis | Image memakai `docker-entrypoint.sh` yang `chown /data` otomatis; pastikan versi image terbaru sudah di-deploy |
 | Butuh diagnosis cepat | - | `docker exec -it <container> node server/doctor.js` |
-| Login selalu gagal | Admin belum dibuat | Jalankan `create-admin.js` |
+| Login selalu gagal | Admin belum dibuat | Otomatis dari env saat start; manual: `docker exec -it spnb-digital node server/db/create-admin.js` |
+| Login gagal, lupa password | - | Set `ADMIN_PASSWORD` baru lalu jalankan `docker exec -it spnb-digital env ADMIN_FORCE_PASSWORD=true node server/db/create-admin.js` |
 | Upload gambar 403 | Path bukan diawali user id | Frontend sudah memakai `<user_id>/logos/...`; jangan ubah manual |
 | Data hilang setelah deploy | Volume tidak terpasang | Pastikan mount `/data` ada dan `DB_PATH=/data/spnb.sqlite` |
 | `SQLite is an experimental feature` | Peringatan Node 22 | Normal, bukan error |

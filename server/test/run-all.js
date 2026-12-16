@@ -22,6 +22,7 @@ const suites = [
   'server/test/shim.js',
   'server/test/xss.js',
   'server/test/storage-fail.js',
+  'server/test/admin-bootstrap.js',
 ];
 
 function startServer() {

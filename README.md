@@ -25,14 +25,14 @@ Dependensi runtime hanya `express`. Node minimal **22** (modul `node:sqlite`).
 ## Jalankan lokal
 
 ```bash
-cp .env.example .env          # lalu isi JWT_SECRET
+cp .env.example .env          # lalu isi JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
 npm install
-npm run db:migrate
-npm run db:admin              # ADMIN_EMAIL + ADMIN_PASSWORD di .env
 npm start                     # http://localhost:3000
 ```
 
-Buka `http://localhost:3000`, login dengan akun admin.
+Akun admin dibuat otomatis saat server start dari `ADMIN_EMAIL` +
+`ADMIN_PASSWORD` di `.env` (password minimal 10 karakter). Buka
+`http://localhost:3000`, login dengan akun admin.
 
 ## Deploy ke VPS (Dokploy)
 
@@ -44,13 +44,10 @@ Buka `http://localhost:3000`, login dengan akun admin.
    - `JWT_SECRET` (wajib, `openssl rand -hex 32`)
    - `PUBLIC_URL=https://card.spnbdigital.id`
    - `NODE_ENV=production`
+   - `ADMIN_EMAIL` + `ADMIN_PASSWORD` (dipakai membuat admin otomatis)
    - `REQUIRE_EMAIL_CONFIRMATION=false` (tanpa SMTP)
 6. Volume: mount ke `/data` (diisi `DB_PATH=/data/spnb.sqlite`, `UPLOAD_DIR=/data/uploads`).
-7. Deploy, lalu buat admin dari terminal Dokploy:
-
-```bash
-docker exec -it spnb-digital node server/db/create-admin.js
-```
+7. Deploy. Akun admin dibuat otomatis saat start, tidak perlu perintah tambahan.
 
 Atau dengan docker compose langsung di VPS:
 
