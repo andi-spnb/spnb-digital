@@ -61,7 +61,7 @@ docker compose up -d --build
 ## Testing
 
 ```bash
-npm test          # 5 suite: e2e, flow, queries, shim, xss
+npm test          # 6 suite: fresh, e2e, flow, queries, shim, xss
 ```
 
 Uji browser (butuh Chrome/Edge):
@@ -72,7 +72,7 @@ node server/test/ui-login.js  # alur login -> dashboard -> logout
 node server/test/ui-shot.js   # screenshot untuk verifikasi visual
 ```
 
-Total **182 pengujian** (144 API + 38 browser).
+Total **197 pengujian** (159 API/backend + 38 browser).
 
 ## Bug yang diperbaiki
 
