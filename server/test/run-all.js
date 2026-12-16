@@ -21,6 +21,7 @@ const suites = [
   'server/test/queries.js',
   'server/test/shim.js',
   'server/test/xss.js',
+  'server/test/storage-fail.js',
 ];
 
 function startServer() {

@@ -518,6 +518,30 @@ function validateProductionConfig() {
   return problems;
 }
 
+/**
+ * Cek apakah sebuah folder bisa ditulisi proses ini.
+ * Dipakai untuk memberi pesan jelas saat volume /data dimiliki root
+ * (penyebab container mati dan domain membalas 502).
+ */
+function checkWritable(dir) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const probe = path.join(dir, `.write-test-${process.pid}`);
+    fs.writeFileSync(probe, 'ok');
+    fs.unlinkSync(probe);
+    return null;
+  } catch (err) {
+    return `${dir} tidak bisa ditulisi (${err.code || err.message})`;
+  }
+}
+
+function diagnoseStorage() {
+  const { DB_PATH } = require('./db');
+  const dirs = [path.dirname(DB_PATH), UPLOAD_DIR];
+  const problems = dirs.map(checkWritable).filter(Boolean);
+  return problems;
+}
+
 function start() {
   if (process.env.NODE_ENV === 'production') {
     const problems = validateProductionConfig();
@@ -525,6 +549,26 @@ function start() {
       problems.forEach(p => console.error(`❌ ${p}`));
       process.exit(1);
     }
+  }
+
+  let storageProblems = [];
+  try {
+    storageProblems = diagnoseStorage();
+  } catch (err) {
+    storageProblems = [`database tidak bisa dibuka: ${err.message}`];
+  }
+
+  if (storageProblems.length) {
+    console.error('');
+    console.error('❌ SPNB DIGITAL gagal menyiapkan penyimpanan:');
+    storageProblems.forEach(p => console.error(`   - ${p}`));
+    console.error(`   uid proses: ${typeof process.getuid === 'function' ? process.getuid() : 'n/a'}`);
+    console.error(`   DB_PATH   : ${process.env.DB_PATH || '(default)'}`);
+    console.error(`   UPLOAD_DIR: ${process.env.UPLOAD_DIR || '(default)'}`);
+    console.error('   Perbaikan: pastikan volume /data bisa ditulisi user container.');
+    console.error('   Container sudah memakai entrypoint yang menjalankan chown otomatis.');
+    console.error('');
+    process.exit(1);
   }
 
   migrate();

@@ -61,7 +61,7 @@ docker compose up -d --build
 ## Testing
 
 ```bash
-npm test          # 6 suite: fresh, e2e, flow, queries, shim, xss
+npm test          # 7 suite: fresh, e2e, flow, queries, shim, xss, storage-fail
 ```
 
 Uji browser (butuh Chrome/Edge):
@@ -72,7 +72,7 @@ node server/test/ui-login.js  # alur login -> dashboard -> logout
 node server/test/ui-shot.js   # screenshot untuk verifikasi visual
 ```
 
-Total **197 pengujian** (159 API/backend + 38 browser).
+Total **203 pengujian** (165 API/backend + 38 browser).
 
 ## Bug yang diperbaiki
 
@@ -95,5 +95,5 @@ server/
   rpc/index.js            # 16 fungsi port dari SQL Supabase
   data/                   # database + upload (di-gitignore)
   test/                   # 8 file pengujian
-Dockerfile, docker-compose.yml
+Dockerfile, docker-entrypoint.sh, docker-compose.yml
 ```

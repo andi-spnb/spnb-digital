@@ -133,6 +133,8 @@ Data di `/data` tidak tersentuh karena berada di volume terpisah.
 |---|---|---|
 | Container restart terus | `JWT_SECRET` kosong/<16 karakter | Set `JWT_SECRET`, server menolak start di production |
 | 502 dari Dokploy | Container belum siap / port salah | Pastikan `PORT=3000` dan Container Port di domain `3000` |
+| Container langsung mati (exit 1) | Volume `/data` milik root, user `node` (uid 1000) tak bisa menulis | Image memakai `docker-entrypoint.sh` yang `chown /data` otomatis; pastikan versi image terbaru sudah di-deploy |
+| Butuh diagnosis cepat | - | `docker exec -it <container> node server/doctor.js` |
 | Login selalu gagal | Admin belum dibuat | Jalankan `create-admin.js` |
 | Upload gambar 403 | Path bukan diawali user id | Frontend sudah memakai `<user_id>/logos/...`; jangan ubah manual |
 | Data hilang setelah deploy | Volume tidak terpasang | Pastikan mount `/data` ada dan `DB_PATH=/data/spnb.sqlite` |
@@ -141,9 +143,37 @@ Data di `/data` tidak tersentuh karena berada di volume terpisah.
 ## 10. Pengujian sebelum rilis
 
 ```bash
-npm test                       # 144 uji API
+npm test                       # 165 uji API
 node server/test/ui.js         # 24 uji DOM
 node server/test/ui-login.js   # 14 uji login browser
+```
+
+## 11. Bila container mati (domain 502)
+
+Jalankan di Terminal Dokploy pada server:
+
+```bash
+# 1. Lihat nama container dan statusnya
+docker ps -a --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
+
+# 2. Baca alasan container berhenti
+docker logs --tail 100 <nama-container>
+
+# 3. Diagnosis lengkap dari dalam image
+docker run --rm -e NODE_ENV=production -e JWT_SECRET=cek -e DB_PATH=/data/spnb.sqlite \
+  -v spnb-data:/data <nama-image> node server/doctor.js
+```
+
+Penyebab 502 yang paling sering di Dokploy: volume `/data` dibuat oleh
+Docker sebagai milik `root`, sedangkan proses Node berjalan sebagai user
+`node` (uid 1000), sehingga SQLite tidak bisa membuat file dan container
+langsung exit. Image sudah memakai `docker-entrypoint.sh` yang memperbaiki
+kepemilikan folder itu otomatis saat start.
+
+## 12. Pengujian terhadap server produksi
+
+```bash
+E2E_BASE=https://card.spnbdigital.id npm run test:e2e
 ```
 
 Terhadap server produksi:

@@ -26,10 +26,32 @@ const DB_PATH = resolvePath(process.env.DB_PATH, path.join(DATA_DIR, 'spnb.sqlit
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
-const db = new DatabaseSync(DB_PATH);
-db.exec('PRAGMA journal_mode = WAL');
-db.exec('PRAGMA foreign_keys = ON');
-db.exec('PRAGMA busy_timeout = 5000');
+/**
+ * Bila folder data tidak bisa ditulisi (misalnya volume /data milik root),
+ * SQLite melempar error mentah dan container mati tanpa penjelasan.
+ * Di sini errornya diterjemahkan menjadi petunjuk yang bisa langsung
+ * ditindaklanjuti dari log Dokploy.
+ */
+function openDatabase() {
+  try {
+    const instance = new DatabaseSync(DB_PATH);
+    instance.exec('PRAGMA journal_mode = WAL');
+    instance.exec('PRAGMA foreign_keys = ON');
+    instance.exec('PRAGMA busy_timeout = 5000');
+    return instance;
+  } catch (err) {
+    console.error('');
+    console.error(`❌ Database tidak bisa dibuka: ${DB_PATH}`);
+    console.error(`   Penyebab : ${err.code || err.name} - ${err.message}`);
+    console.error(`   uid      : ${typeof process.getuid === 'function' ? process.getuid() : 'n/a'}`);
+    console.error('   Perbaikan: pastikan folder database bisa ditulisi user container.');
+    console.error('   Di Docker/Dokploy: volume /data harus dimiliki uid 1000 (user node).');
+    console.error('');
+    process.exit(1);
+  }
+}
+
+const db = openDatabase();
 
 /** Jalankan seluruh skema (idempotent). */
 function migrate() {
