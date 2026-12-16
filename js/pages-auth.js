@@ -10,10 +10,20 @@ function loginPage() {
         <div class="login-left">
           <div class="login-left-content">
             <div class="login-logo-wrapper">
-              <img src="https://spnbdigital.id/assets/img/1.png" alt="SPNB Digital" class="login-logo-img" />
+              <span class="login-logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="login-logo-svg">
+                  <rect width="40" height="40" rx="10" fill="#fff"/>
+                  <path d="M12 28V12h6.5c1.8 0 3.2.45 4.2 1.35 1 .9 1.5 2.1 1.5 3.6 0 1-.25 1.85-.75 2.55-.5.7-1.2 1.2-2.1 1.5v.1c1.1.2 2 .7 2.65 1.5.65.8.98 1.8.98 3 0 1.7-.55 3-1.65 3.9-1.1.9-2.6 1.35-4.5 1.35H12v.15zm4-10.2h2.2c.8 0 1.4-.18 1.8-.55.4-.37.6-.9.6-1.6 0-.65-.2-1.15-.6-1.5-.4-.35-1-.52-1.8-.52H16v4.17zm0 3.2v4.8h2.7c.85 0 1.5-.2 1.95-.6.45-.4.68-1 .68-1.8 0-.75-.23-1.32-.7-1.7-.47-.38-1.13-.57-2-.57H16v-.13z" fill="#0B2038"/>
+                  <circle cx="30" cy="12" r="4" fill="#4AE3B5"/>
+                </svg>
+              </span>
+              <span class="login-logo-word">
+                <strong>SPNB</strong>
+                <span>Digital</span>
+              </span>
             </div>
             <div class="login-tagline">
-              <h1>Kelola Review Google<br/>Bisnis Anda</h1>
+              <h1>Kelola Review Google <br/>Bisnis Anda</h1>
               <p>Platform kartu NFC & QR untuk mengumpulkan ulasan pelanggan dengan mudah.</p>
             </div>
             <div class="login-stats">

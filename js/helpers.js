@@ -1,5 +1,41 @@
 // ============ HELPER FUNCTIONS ============
 
+// Escape teks sebelum dimasukkan ke innerHTML.
+// Dipakai untuk semua data yang berasal dari input pengguna (nama usaha,
+// deskripsi, label link) agar tidak bisa menyuntikkan HTML/script.
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Escape nilai yang akan dipakai di dalam atribut (href/src/style).
+function escapeAttr(value) {
+  return escapeHtml(value);
+}
+
+// Hanya izinkan URL http(s) absolut. Mengembalikan null bila tidak aman,
+// sehingga tautan seperti javascript:alert(1) tidak pernah dirender.
+function safeUrl(value) {
+  if (value === null || value === undefined) return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  if (/^(https?:)?\/\//i.test(raw)) return raw;
+  if (raw.startsWith('#')) return raw;
+  return null;
+}
+
+// Warna tema hanya boleh hex agar aman dipakai di dalam atribut style.
+function safeColor(value, fallback = '#1769c2') {
+  if (typeof value !== 'string') return fallback;
+  const raw = value.trim();
+  return /^#[0-9a-fA-F]{3,8}$/.test(raw) ? raw : fallback;
+}
+
 function normalizePhone(phone) {
   let cleaned = phone.replace(/\D/g, '');
   if (cleaned.startsWith('0')) {

@@ -1,1 +1,43 @@
+# ============================================================
+# .gitignore - SPNB DIGITAL
+# ============================================================
+
+# Dependency
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Environment & rahasia
+.env
+.env.*
+!.env.example
+
+# Database & upload (data runtime, jangan di-commit)
+server/data/
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Log
+*.log
+srv.log
+srv.err
+
+# Vercel lama
 .vercel
+
+# Skrip bantu sementara
+scan-api.js
+scan-writes.js
+scan-remote-img.js
+scan-ref.js
+scan-css.js
+scan-css2.js
+scan-brand-css.js
+scan-escape.js
+scan-client-api.js
+
+# OS
+.DS_Store
+Thumbs.db

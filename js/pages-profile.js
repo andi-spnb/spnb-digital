@@ -249,17 +249,30 @@ function profileErrorPage(error) {
 
 function renderProfilePage(business) {
   const p = business;
-  const initials = p.name ? p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'BP';
-  const themeColor = p.theme_color || '#1769c2';
-  
-  const bannerStyle = p.cover_url 
-    ? `background-image: url('${p.cover_url}'); background-size: cover; background-position: center;`
+
+  // Semua teks dari pemilik usaha di-escape sebelum masuk innerHTML.
+  // Tanpa ini, nama/deskripsi/label bisa menyuntikkan script ke pengunjung.
+  const safeName = escapeHtml(p.name || 'Bisnis');
+  const safeDescription = escapeHtml(p.description || '');
+  const safeAddress = escapeHtml(p.address || '');
+  const safeBusinessId = escapeAttr(p.id || '');
+  const safeSlug = escapeAttr(profileState.slug || '');
+
+  const rawName = p.name || '';
+  const initials = rawName ? escapeHtml(rawName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()) : 'BP';
+  const themeColor = safeColor(p.theme_color, '#1769c2');
+
+  const coverUrl = safeUrl(p.cover_url);
+  const logoUrl = safeUrl(p.logo_url);
+
+  const bannerStyle = coverUrl
+    ? `background-image: url('${escapeAttr(coverUrl)}'); background-size: cover; background-position: center;`
     : `background: linear-gradient(135deg, ${themeColor}, ${adjustColor(themeColor, -30)});`;
-  
-  const logoContent = p.logo_url 
-    ? `<img src="${p.logo_url}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />`
+
+  const logoContent = logoUrl
+    ? `<img src="${escapeAttr(logoUrl)}" alt="${safeName}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />`
     : initials;
-  
+
   // Build profile links
   const linkIcons = {
     google_review: icons.star,
@@ -271,53 +284,62 @@ function renderProfilePage(business) {
     website: icons.link,
     custom: icons.link
   };
-  
-  // Generate WhatsApp URL
-  const waUrl = p.whatsapp_e164 ? `https://wa.me/${p.whatsapp_e164.replace('+', '')}` : null;
-  
+
+  // Generate WhatsApp URL (hanya angka, agar tidak bisa disalahgunakan)
+  const waDigits = (p.whatsapp_e164 || '').replace(/[^\d]/g, '');
+  const waUrl = waDigits ? `https://wa.me/${waDigits}` : null;
+
+  const reviewUrl = safeUrl(p.google_review_url);
+  const mapsUrl = safeUrl(p.google_maps_url);
+
   return `<div class="profile-page"><main class="profile-phone">
     <div class="profile-cover" style="${bannerStyle}">
       <button class="icon-btn" data-route="/" style="position:absolute;z-index:2;top:18px;left:18px;color:#fff;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.15);backdrop-filter:blur(8px)" aria-label="Kembali">←</button>
-      <button class="icon-btn" data-share-profile="${profileState.slug || ''}" style="position:absolute;z-index:2;top:18px;right:18px;color:#fff;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.15);backdrop-filter:blur(8px)" aria-label="Bagikan">${icons.share}</button>
+      <button class="icon-btn" data-share-profile="${safeSlug}" style="position:absolute;z-index:2;top:18px;right:18px;color:#fff;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.15);backdrop-filter:blur(8px)" aria-label="Bagikan">${icons.share}</button>
     </div>
     <div class="profile-body">
-      <div class="profile-logo" style="background:${p.logo_url ? '#fff' : themeColor};color:${p.logo_url ? themeColor : '#fff'}">${logoContent}</div>
-      <h1>${p.name || 'Bisnis'}</h1>
-      ${p.description ? `<p class="profile-desc">${p.description}</p>` : ''}
-      ${p.address ? `<p class="profile-address">${icons.map} ${p.address}</p>` : ''}
+      <div class="profile-logo" style="background:${logoUrl ? '#fff' : themeColor};color:${logoUrl ? themeColor : '#fff'}">${logoContent}</div>
+      <h1>${safeName}</h1>
+      ${safeDescription ? `<p class="profile-desc">${safeDescription}</p>` : ''}
+      ${safeAddress ? `<p class="profile-address">${icons.map} ${safeAddress}</p>` : ''}
       <div class="profile-links">
-        ${p.google_review_url ? `
-          <a class="profile-link primary" href="${p.google_review_url}" target="_blank" rel="noopener" 
-             data-track-link="google_review" data-business-id="${p.id}" style="background:${themeColor}">
+        ${reviewUrl ? `
+          <a class="profile-link primary" href="${escapeAttr(reviewUrl)}" target="_blank" rel="noopener noreferrer" 
+             data-track-link="google_review" data-business-id="${safeBusinessId}" style="background:${themeColor}">
             <span class="profile-link-icon" style="color:${themeColor}">${icons.star}</span>
             Beri Rating di Google 
             <span style="margin-left:auto">${icons.link}</span>
           </a>
         ` : ''}
         ${waUrl ? `
-          <a class="profile-link" href="${waUrl}" target="_blank" rel="noopener"
-             data-track-link="whatsapp" data-business-id="${p.id}">
+          <a class="profile-link" href="${waUrl}" target="_blank" rel="noopener noreferrer"
+             data-track-link="whatsapp" data-business-id="${safeBusinessId}">
             <span class="profile-link-icon">${icons.phone}</span>
             Hubungi via WhatsApp 
             <span style="margin-left:auto">${icons.link}</span>
           </a>
         ` : ''}
-        ${p.google_maps_url ? `
-          <a class="profile-link" href="${p.google_maps_url}" target="_blank" rel="noopener"
-             data-track-link="google_maps" data-business-id="${p.id}">
+        ${mapsUrl ? `
+          <a class="profile-link" href="${escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer"
+             data-track-link="google_maps" data-business-id="${safeBusinessId}">
             <span class="profile-link-icon">${icons.map}</span>
             Lihat Lokasi 
             <span style="margin-left:auto">${icons.link}</span>
           </a>
         ` : ''}
-        ${(p.profile_links || []).map(link => `
-          <a class="profile-link" href="${link.destination_url}" target="_blank" rel="noopener"
-             data-track-link="${link.link_type}" data-link-id="${link.id}" data-business-id="${p.id}">
+        ${(p.profile_links || []).map(link => {
+          const href = safeUrl(link.destination_url);
+          if (!href) return '';
+          const type = escapeAttr(link.link_type || 'custom');
+          return `
+          <a class="profile-link" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer"
+             data-track-link="${type}" data-link-id="${escapeAttr(link.id || '')}" data-business-id="${safeBusinessId}">
             <span class="profile-link-icon">${linkIcons[link.link_type] || icons.link}</span>
-            ${link.label}
+            ${escapeHtml(link.label || '')}
             <span style="margin-left:auto">${icons.link}</span>
           </a>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
       <footer class="profile-footer">
         <a href="#/" class="profile-footer-brand">

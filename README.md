@@ -1,48 +1,99 @@
-# Prototype SPNB DIGITAL
+# SPNB DIGITAL
 
-Prototype interaktif kartu Google Review berbasis NFC dan QR dengan kombinasi warna biru–putih.
+Kartu Google Review NFC + QR, berjalan di VPS sendiri dengan Express + SQLite.
+Tanpa Supabase, tanpa Vercel, tanpa layanan pihak ketiga selain CDN html5-qrcode.
 
-## Menjalankan
+## Arsitektur
 
-Cara paling sederhana: buka `index.html` di browser.
-
-Atau jalankan server lokal dari folder ini:
-
-```powershell
-python -m http.server 8080
+```
+Browser (frontend lama, 24 file JS tidak diubah)
+   │  window.supabase.createClient()
+   ▼
+js/supabase-shim.js   ← meniru supabase-js, bicara ke origin sendiri
+   │  /auth/v1/*  /rest/v1/*  /storage/v1/*
+   ▼
+server/server.js      ← Express 5
+   ├── server/auth    ← signup/login/refresh (scrypt + HMAC token)
+   ├── server/db      ← node:sqlite + query engine PostgREST-like
+   └── server/rpc     ← 16 fungsi SQL port ke SQLite
+   ▼
+server/data/spnb.sqlite  (WAL mode)
 ```
 
-Kemudian buka `http://localhost:8080`.
+Dependensi runtime hanya `express`. Node minimal **22** (modul `node:sqlite`).
 
-## Halaman demo
+## Jalankan lokal
 
-- `#/` — Homepage pemasaran
-- `#/aktivasi` — Alur aktivasi kartu empat langkah
-- `#/profil` — Contoh halaman profil bisnis
-- `#/login` — Pemilih demo akun
-- `#/owner` — Dashboard owner
-- `#/reseller` — Dashboard reseller
-- `#/admin` — Dashboard admin
+```bash
+cp .env.example .env          # lalu isi JWT_SECRET
+npm install
+npm run db:migrate
+npm run db:admin              # ADMIN_EMAIL + ADMIN_PASSWORD di .env
+npm start                     # http://localhost:3000
+```
 
-## Interaksi yang tersedia
+Buka `http://localhost:3000`, login dengan akun admin.
 
-- Wizard aktivasi kartu
-- Pilihan tujuan Google Rating atau profil bisnis
-- Perubahan status kartu oleh reseller
-- Modal pembuatan batch kartu
-- Modal pembuatan reseller
-- Pembuatan tautan reset owner
-- Navigasi seluruh dashboard
-- Tampilan responsif desktop dan ponsel
-- Tombol pembelian ke WhatsApp `0895386763040`
+## Deploy ke VPS (Dokploy)
 
-## Fondasi tahap berikutnya
+1. Push repo ini ke GitHub.
+2. Di Dokploy: **Create Project → Application**, pilih repo dan branch `master`.
+3. Build type: **Dockerfile** (file `Dockerfile` di root).
+4. Domain: `card.spnbdigital.id`, port `3000`, aktifkan HTTPS.
+5. Environment variables (lihat `.env.example`):
+   - `JWT_SECRET` (wajib, `openssl rand -hex 32`)
+   - `PUBLIC_URL=https://card.spnbdigital.id`
+   - `NODE_ENV=production`
+   - `REQUIRE_EMAIL_CONFIRMATION=false` (tanpa SMTP)
+6. Volume: mount ke `/data` (diisi `DB_PATH=/data/spnb.sqlite`, `UPLOAD_DIR=/data/uploads`).
+7. Deploy, lalu buat admin dari terminal Dokploy:
 
-- `styles-v2.css` — perombakan visual agar lebih restrained dan tidak terasa seperti template AI/SaaS generik.
-- `docs/UI-DIRECTION.md` — aturan desain yang harus dipertahankan selama pengembangan.
-- `docs/PRODUCT-SPEC.md` — aturan bisnis, keamanan, privasi, dan workflow MVP.
-- `supabase/migrations/202610120001_initial_schema.sql` — rancangan PostgreSQL/Supabase awal beserta RLS dan RPC transaksi penting.
+```bash
+docker exec -it spnb-digital node server/db/create-admin.js
+```
 
-## Catatan
+Atau dengan docker compose langsung di VPS:
 
-Frontend masih menggunakan data simulasi. Skema database sudah disiapkan, tetapi belum diterapkan ke proyek Supabase karena kredensial dan environment production belum tersedia. Autentikasi nyata, redirect service, QR/NFC production, penyimpanan event, upload gambar, dan reset password melalui Admin API masih harus dihubungkan.
+```bash
+docker compose up -d --build
+```
+
+## Testing
+
+```bash
+npm test          # 5 suite: e2e, flow, queries, shim, xss
+```
+
+Uji browser (butuh Chrome/Edge):
+
+```bash
+node server/test/ui.js        # render halaman, XSS di profil, rute terlindungi
+node server/test/ui-login.js  # alur login -> dashboard -> logout
+node server/test/ui-shot.js   # screenshot untuk verifikasi visual
+```
+
+Total **182 pengujian** (144 API + 38 browser).
+
+## Bug yang diperbaiki
+
+| Lokasi | Masalah | Perbaikan |
+|---|---|---|
+| `js/pages-auth.js:13` | Logo login memuat `https://spnbdigital.id/assets/img/1.png` yang mengembalikan HTML, bukan PNG | Diganti SVG lokal |
+| `js/pages-profile.js:278-319` | Nama/deskripsi/alamat/label link dimasukkan mentah ke `innerHTML` (XSS) | `escapeHtml()`, `safeUrl()`, `safeColor()` di `js/helpers.js` |
+| `index.html` | Mengandalkan CDN `unpkg.com/@supabase/supabase-js@2` (host Supabase sudah NXDOMAIN) | Diganti shim lokal |
+
+## Struktur
+
+```
+index.html                # shell frontend (tidak diubah selain tag script)
+js/                       # 24 file JS frontend asli + supabase-shim.js
+server/
+  server.js               # HTTP: auth, rest, rpc, storage, static
+  config.js               # loader .env
+  auth/index.js           # scrypt, HMAC token, sesi refresh
+  db/                     # schema.sql, query engine, relasi, migrate
+  rpc/index.js            # 16 fungsi port dari SQL Supabase
+  data/                   # database + upload (di-gitignore)
+  test/                   # 8 file pengujian
+Dockerfile, docker-compose.yml
+```

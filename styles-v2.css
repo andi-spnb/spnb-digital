@@ -2039,6 +2039,42 @@ td { font-weight: 500; }
   margin-bottom: 48px;
 }
 
+.login-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.login-logo-svg {
+  height: 48px;
+  width: 48px;
+  display: block;
+  border-radius: 11px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  flex: 0 0 auto;
+}
+
+.login-logo-word {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.login-logo-word strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.login-logo-word span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 .login-logo-img {
   height: 48px;
   width: auto;
@@ -2451,8 +2487,13 @@ td { font-weight: 500; }
     margin-bottom: 24px;
   }
   
-  .login-logo-img {
+  .login-logo-svg {
     height: 40px;
+    width: 40px;
+  }
+  
+  .login-logo-word strong {
+    font-size: 17px;
   }
   
   .login-tagline h1 {
@@ -2548,8 +2589,9 @@ td { font-weight: 500; }
   }
   
   .login-options {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
 }
