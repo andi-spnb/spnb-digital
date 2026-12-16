@@ -5,6 +5,8 @@
  * Pemakaian: node server/test/e2e.js [baseUrl]
  */
 
+require('../config');
+
 const BASE = process.argv[2] || process.env.E2E_BASE || 'http://localhost:3100';
 
 let pass = 0;
@@ -49,7 +51,7 @@ async function main() {
   // ----------------------------------------------------------
   console.log('\n── Auth ──');
   const adminEmail = process.env.E2E_ADMIN_EMAIL || 'admin@spnbdigital.id';
-  const adminPass = process.env.E2E_ADMIN_PASS || 'AdminRahasia2026';
+  const adminPass = process.env.E2E_ADMIN_PASS || process.env.ADMIN_PASSWORD || 'AdminRahasia2026';
 
   r = await req('/auth/v1/token?grant_type=password', {
     method: 'POST',

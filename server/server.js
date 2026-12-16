@@ -27,9 +27,18 @@ const { callRpc, RpcError } = require('./rpc');
 const { migrate } = require('./db');
 
 const APP_DIR = path.join(__dirname, '..');
-const UPLOAD_DIR = process.env.UPLOAD_DIR
-  ? path.resolve(process.env.UPLOAD_DIR)
-  : path.join(__dirname, 'data', 'uploads');
+const ROOT_DIR = path.join(__dirname, '..', '..');
+
+/**
+ * Path relatif di .env ditafsirkan relatif ke root proyek,
+ * konsisten dengan server/db/index.js.
+ */
+function resolvePath(value, fallback) {
+  if (!value) return fallback;
+  return path.isAbsolute(value) ? value : path.join(ROOT_DIR, value);
+}
+
+const UPLOAD_DIR = resolvePath(process.env.UPLOAD_DIR, path.join(__dirname, 'data', 'uploads'));
 const PORT = parseInt(process.env.PORT || '3000', 10);
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });

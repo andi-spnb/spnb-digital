@@ -11,7 +11,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'spnb.sqlite');
+const ROOT_DIR = path.join(__dirname, '..', '..');
+
+/**
+ * Path relatif di .env ditafsirkan relatif ke root proyek, bukan cwd,
+ * supaya `node server/server.js` dan Docker memberi hasil yang sama.
+ */
+function resolvePath(value, fallback) {
+  if (!value) return fallback;
+  return path.isAbsolute(value) ? value : path.join(ROOT_DIR, value);
+}
+
+const DB_PATH = resolvePath(process.env.DB_PATH, path.join(DATA_DIR, 'spnb.sqlite'));
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
